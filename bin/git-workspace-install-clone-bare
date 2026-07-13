@@ -1,0 +1,64 @@
+#!/usr/bin/env sh
+# Install / verify the `git clone-bare` alias shipped by the git-workspace plugin.
+# This file is the single source of truth for the alias definition.
+#
+# The git-workspace plugin puts this `bin/` directory on the Bash tool's PATH, so the
+# plugin's `/git-workspace:install-clone-bare` command invokes it by bare name — no
+# hard-coded plugin path needed. It is also runnable directly from a checkout.
+#
+# Subcommands:
+#   check   print STATUS=absent|same|differs on stdout (differs also prints both values)
+#   apply   write the alias into the GLOBAL git config, then verify
+#
+# The alias is written to the global git config, so tests can redirect it with
+# GIT_CONFIG_GLOBAL=<tmpfile> to avoid touching the real ~/.gitconfig.
+set -eu
+
+ALIAS_NAME='clone-bare'
+
+# The alias value uses only double quotes (no single quotes), so it wraps cleanly
+# in single quotes here — the shell stores it verbatim, with no expansion.
+ALIAS_VALUE='!f() { url="$1"; d="${2:-$(basename "$1" .git)}"; git clone --no-checkout "$url" "$d" || return $?; git -C "$d/.git" config core.bare true || return $?; git -C "$d/.git" for-each-ref --format="%(refname:short)" refs/heads | xargs -r git -C "$d/.git" branch -D; }; f'
+
+usage() {
+	echo "usage: git-workspace-install-clone-bare {check|apply}" >&2
+	exit 2
+}
+
+# Current global value of the alias, or empty if unset.
+current() {
+	git config --global --get "alias.${ALIAS_NAME}" 2>/dev/null || true
+}
+
+cmd_check() {
+	cur=$(current)
+	if [ -z "$cur" ]; then
+		echo 'STATUS=absent'
+	elif [ "$cur" = "$ALIAS_VALUE" ]; then
+		echo 'STATUS=same'
+	else
+		echo 'STATUS=differs'
+		echo '--- existing (your current alias.clone-bare) ---'
+		printf '%s\n' "$cur"
+		echo '--- target (the plugin version) ---'
+		printf '%s\n' "$ALIAS_VALUE"
+		echo '--- end ---'
+	fi
+}
+
+cmd_apply() {
+	git config --global "alias.${ALIAS_NAME}" "$ALIAS_VALUE"
+	if [ "$(current)" = "$ALIAS_VALUE" ]; then
+		echo "OK: alias '${ALIAS_NAME}' installed. Try: git clone-bare <url> [dir]"
+	else
+		echo "ERROR: verification failed after writing alias.${ALIAS_NAME}" >&2
+		exit 1
+	fi
+}
+
+[ $# -ge 1 ] || usage
+case "$1" in
+	check) cmd_check ;;
+	apply) cmd_apply ;;
+	*) usage ;;
+esac

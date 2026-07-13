@@ -14,7 +14,7 @@ project/
   main/        # a worktree checked out on branch main
   feature-x/   # a worktree checked out on branch feature-x
 ```
-`clone-bare` deletes the local branches at setup, so a *fresh* project has only remote-tracking refs (`origin/*`); **local branches are created as you add worktrees** — one per worktree, tracking its remote counterpart. The bare `HEAD` is a dangling symref to a deleted branch — harmless; never rely on a "current branch" at the root.
+`clone-bare` deletes the local branches at setup, so a *fresh* project has only remote-tracking refs (`origin/*`); **local branches are created as you add worktrees** — one per worktree, tracking its remote counterpart. The bare `HEAD` is a dangling symref to a deleted branch — harmless; never rely on a "current branch" at the root. (`clone-bare` is an optional git alias, not a built-in — if `git clone-bare` is missing, install it with `/git-workspace:install-clone-bare`.)
 
 ## Recognize it first
 ```bash

@@ -26,12 +26,39 @@ marketplace that references it, then enable it:
 
 For local development you can point a marketplace entry's `source` at this repo's path.
 
+## The `clone-bare` alias
+
+The `bare-repo-worktrees` skill operates in projects whose root is a **bare** repo — the
+layout produced by `git clone-bare <url>`. That's a small optional git alias (not a git
+built-in), so install it once:
+
+```
+/git-workspace:install-clone-bare
+```
+
+The command writes the alias to your global git config, does nothing if it's already
+present, and shows you both versions and asks first if a *different* `clone-bare` alias
+already exists.
+
+Outside Claude Code, add it by hand:
+
+```
+git config --global alias.clone-bare '!f() { url="$1"; d="${2:-$(basename "$1" .git)}"; git clone --no-checkout "$url" "$d" || return $?; git -C "$d/.git" config core.bare true || return $?; git -C "$d/.git" for-each-ref --format="%(refname:short)" refs/heads | xargs -r git -C "$d/.git" branch -D; }; f'
+```
+
+Then `git clone-bare <url> [dir]` clones a project as a bare repo carrying only
+remote-tracking refs — ready for the worktree workflow the skill describes.
+
 ## Layout
 
 ```
 git-workspace/
 ├── .claude-plugin/
-│   └── plugin.json          # plugin manifest
+│   └── plugin.json                     # plugin manifest
+├── bin/
+│   └── git-workspace-install-clone-bare  # alias definition (source of truth) + check/apply; on PATH when enabled
+├── commands/
+│   └── install-clone-bare.md           # /git-workspace:install-clone-bare
 ├── skills/
 │   └── bare-repo-worktrees/
 │       └── SKILL.md
