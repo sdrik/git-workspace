@@ -1,0 +1,11 @@
+{
+  "name": "git-workspace",
+  "description": "Skills for managing git workspaces (worktrees, bare repositories, ...).",
+  "version": "0.1.0",
+  "author": {
+    "name": "Cédric Schieli",
+    "email": "cschieli@gmail.com"
+  },
+  "license": "MIT",
+  "keywords": ["git", "worktree", "bare-repository", "workspace"]
+}
